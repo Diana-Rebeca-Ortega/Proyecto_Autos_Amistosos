@@ -38,7 +38,7 @@ verDetalle: async (req, res) => {
 
         // 2. Verificamos si este usuario tiene este auto en favoritos
         const [favoritos] = await db.query(
-            "SELECT * FROM Favoritos WHERE id_usuario = ? AND id_automovil = ?", 
+            "SELECT * FROM favoritos WHERE id_usuario = ? AND id_automovil = ?", 
             [idUsuario, id]
         );
 
@@ -61,7 +61,7 @@ favoritos: async (req, res) => {
         // 1. Buscamos primero en la tabla usando el ID recortado (trim)
         // Usamos trim() aquí para asegurar que los espacios extra del CHAR(17) no rompan la búsqueda
         const [existe] = await db.query(
-            "SELECT * FROM Favoritos WHERE id_usuario = ? AND id_automovil = ?", 
+            "SELECT * FROM favoritos WHERE id_usuario = ? AND id_automovil = ?", 
             [idUsuario, idAutomovil]
         );
 
@@ -69,14 +69,14 @@ favoritos: async (req, res) => {
 
         if (existe && existe.length > 0) {
             // Si ya existe, DELETE
-            await db.query("DELETE FROM Favoritos WHERE id_usuario = ? AND id_automovil = ?", 
+            await db.query("DELETE FROM favoritos WHERE id_usuario = ? AND id_automovil = ?", 
             [idUsuario, idAutomovil]);
             
             return res.json({ success: true, accion: 'eliminado' });
         } else {
             // Si NO existe, INSERT
             // Importante: inserta el ID limpio, MySQL se encarga de rellenar con espacios si es CHAR(17)
-            await db.query("INSERT INTO Favoritos (id_usuario, id_automovil) VALUES (?, ?)", 
+            await db.query("INSERT INTO favoritos (id_usuario, id_automovil) VALUES (?, ?)", 
             [idUsuario, idAutomovil]);
             
             return res.json({ success: true, accion: 'agregado' });
@@ -94,7 +94,7 @@ mostrarFavoritos: async (req, res) => {
         // Hacemos un JOIN para traer la info del auto según los favoritos del usuario
         const [favoritos] = await db.query(`
             SELECT a.* FROM automovil a
-            JOIN Favoritos f ON a.idAutomovil = f.id_automovil
+            JOIN favoritos f ON a.idAutomovil = f.id_automovil
             WHERE f.id_usuario = ?`, [idUsuario]);
 
         res.render('Vistas_Cliente/favoritos', {
