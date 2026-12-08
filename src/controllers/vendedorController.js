@@ -94,7 +94,7 @@ listarVentas: async (req, res) => {
            v.Impuesto_Venta, 
            c.Nombre AS Cliente, 
            a.Modelo AS Automovil
-    FROM Venta v
+    FROM venta v
     JOIN Cliente c ON v.Cliente_idCliente = c.idCliente
     JOIN automovil a ON v.idAutomovil = a.idAutomovil
 `;
@@ -117,7 +117,7 @@ listarVentas: async (req, res) => {
 mostrarFormularioVenta: async (req, res) => {
     try {
         const sql = `SELECT v.idVenta, v.Fecha_Venta, v.Precio_Final, c.Nombre as Cliente, ven.Nombre as Vendedor
-                FROM Venta v
+                FROM venta v
                  JOIN Cliente c ON v.Cliente_idCliente = c.idCliente
                  JOIN Vendedor ven ON v.Vendedor_idVendedor = ven.idVendedor`;
         const [rows] = await db.query(sql);
@@ -146,7 +146,7 @@ registrarVenta: async (req, res) => {
     
    const idVendedor = req.session.usuario.Vendedor_idVendedor;
     try {
-        const sql = `INSERT INTO Venta
+        const sql = `INSERT INTO venta
                      (Fecha_Venta, Precio_Final, Impuesto_Venta, Costo_Licencia, Vendedor_idVendedor, Cliente_idCliente, idAutomovil) 
                      VALUES (?, ?, ?, ?, 3, ?, ?)`;
        await db.query(sql, [
@@ -178,7 +178,7 @@ actualizarVenta: async (req, res) => {
             }
 
             // Realizamos el UPDATE en la base de datos
-            const sql = `UPDATE Venta 
+            const sql = `UPDATE venta 
                          SET Cliente_idCliente = ?, 
                              Fecha_Venta = ?, 
                              Precio_Final = ? 
@@ -201,7 +201,7 @@ actualizarVenta: async (req, res) => {
 
         try {
             // Ejecutamos la eliminación
-            const sql = `DELETE FROM Venta WHERE idVenta = ?`;
+            const sql = `DELETE FROM venta WHERE idVenta = ?`;
             await db.query(sql, [id]);
 
             // Mensaje de confirmación
