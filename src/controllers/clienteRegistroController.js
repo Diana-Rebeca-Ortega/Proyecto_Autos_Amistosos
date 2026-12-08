@@ -19,7 +19,7 @@ exports.registrar = async (req, res) => {
         await connection.beginTransaction(); // INICIA LA TRANSACCIÓN
 
         // 2. Insertar en tabla 'Cliente'
-        const sqlCliente = `INSERT INTO Cliente (Nombre, Apellido1, Apellido2, Direccion, Telefono, Email) 
+        const sqlCliente = `INSERT INTO cliente(Nombre, Apellido1, Apellido2, Direccion, Telefono, Email) 
                             VALUES (?, ?, ?, ?, ?, ?)`;
         await connection.execute(sqlCliente, [Nombre, Apellido1, Apellido2, Direccion, Telefono, Email]);
 

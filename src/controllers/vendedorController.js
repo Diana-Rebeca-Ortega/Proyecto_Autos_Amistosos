@@ -14,7 +14,7 @@ const vendedorController = {
 
     listarClientes: async (req, res) => {
         try {
-            const [rows] = await db.query('SELECT * FROM Cliente');
+            const [rows] = await db.query('SELECT * FROM cliente');
             res.render('Vistas_Vendedores/listaClientes', { 
                 clientes: rows,
                 usuario: req.session.usuario 
@@ -35,7 +35,7 @@ const vendedorController = {
                 return res.redirect('/vendedor/clientes');
             }
 
-            const sql = `INSERT INTO Cliente (Nombre, Apellido1, Apellido2, Direccion, Telefono, Email) VALUES (?, ?, ?, ?, ?, ?)`;
+            const sql = `INSERT INTO cliente (Nombre, Apellido1, Apellido2, Direccion, Telefono, Email) VALUES (?, ?, ?, ?, ?, ?)`;
             await db.query(sql, [nombre, apellido1, apellido2, direccion, telefono, email]);
 
             req.session.successMessage = "Cliente registrado correctamente.";
@@ -50,7 +50,7 @@ const vendedorController = {
     eliminarCliente: async (req, res) => {
     const id = req.params.id;
     try {
-        await db.query('DELETE FROM Cliente WHERE idCliente = ?', [id]);
+        await db.query('DELETE FROM cliente WHERE idCliente = ?', [id]);
         res.redirect('/vendedor/clientes?alertAlert=Cliente eliminado exitosamente');
     } catch (error) {
         console.error(error);
@@ -59,7 +59,7 @@ const vendedorController = {
 },mostrarFormularioEditar: async (req, res) => {
     const id = req.params.id;
     try {
-        const [rows] = await db.query('SELECT * FROM Cliente WHERE idCliente = ?', [id]);
+        const [rows] = await db.query('SELECT * FROM cliente WHERE idCliente = ?', [id]);
         if (rows.length === 0) return res.send('Cliente no encontrado');
         
         res.render('Vistas_Vendedores/formEditarCliente', { 
@@ -76,7 +76,7 @@ actualizarCliente: async (req, res) => {
     
     try {
         await db.query(
-            'UPDATE Cliente SET Nombre = ?, Apellido1 = ?, Apellido2 = ?, Email = ? WHERE idCliente = ?',
+            'UPDATE cliente SET Nombre = ?, Apellido1 = ?, Apellido2 = ?, Email = ? WHERE idCliente = ?',
             [Nombre, Apellido1, Apellido2, Email, id]
         );
         res.redirect('/vendedor/clientes?alertAlert=Cliente actualizado correctamente');
@@ -95,11 +95,11 @@ listarVentas: async (req, res) => {
            c.Nombre AS Cliente, 
            a.Modelo AS Automovil
     FROM venta v
-    JOIN Cliente c ON v.Cliente_idCliente = c.idCliente
+    JOIN cliente c ON v.Cliente_idCliente = c.idCliente
     JOIN automovil a ON v.idAutomovil = a.idAutomovil
 `;
         const [ventas] = await db.query(sql);
-        const [clientes] = await db.query('SELECT idCliente, Nombre FROM Cliente');
+        const [clientes] = await db.query('SELECT idCliente, Nombre FROM cliente');
         const [autos] = await db.query('SELECT idAutomovil, Modelo, Color FROM automovil WHERE Estado = "DISPONIBLE"');
         
         res.render('Vistas_Vendedores/listaVentas', {
@@ -118,8 +118,8 @@ mostrarFormularioVenta: async (req, res) => {
     try {
         const sql = `SELECT v.idVenta, v.Fecha_Venta, v.Precio_Final, c.Nombre as Cliente, ven.Nombre as Vendedor
                 FROM venta v
-                 JOIN Cliente c ON v.Cliente_idCliente = c.idCliente
-                 JOIN Vendedor ven ON v.Vendedor_idVendedor = ven.idVendedor`;
+                 JOIN cliente c ON v.Cliente_idCliente = c.idCliente
+                 JOIN vendedor ven ON v.Vendedor_idVendedor = ven.idVendedor`;
         const [rows] = await db.query(sql);
         res.render('Vistas_Vendedores/listarVentas', {
             ventas: rows,
