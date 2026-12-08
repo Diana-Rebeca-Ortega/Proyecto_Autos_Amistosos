@@ -13,6 +13,7 @@ pipeline {
                 bat 'npm test'
             }
         }
+
         stage('Análisis de Código (SonarQube)') {
             steps {
                 echo 'Ejecutando escaneo seguro con SonarQube...'
@@ -21,21 +22,23 @@ pipeline {
                 }
             }
         }
-        stage('Despliegue Continuo') {
+
+        stage('Despliegue Continuo (Render)') {
             steps {
-                echo 'Limpiando contenedores anteriores y desplegando con Docker Compose...'
-                bat 'docker rm -f pipeline_autos_amistosos-mysql_db-1 pipeline_autos_amistosos-app-1 || exit 0'
-                bat 'docker-compose up -d --build'
+                echo 'Pruebas y análisis aprobados. Disparando despliegue en Render...'
+                withCredentials([string(credentialsId: 'render-deploy-hook', variable: 'RENDER_HOOK_URL')]) {
+                    bat 'curl -fsSL -X POST "%RENDER_HOOK_URL%"'
+                }
             }
         }
     }
 
     post {
         success {
-            echo '¡El pipeline, las pruebas y el despliegue continuo se ejecutaron exitosamente!'
+            echo '¡Pipeline completo: dependencias, pruebas, SonarQube y despliegue en Render ejecutados con éxito!'
         }
         failure {
-            echo 'El pipeline falló en alguna de las etapas.'
+            echo 'El pipeline falló en alguna etapa. Se canceló el despliegue en Render.'
         }
     }
 }
