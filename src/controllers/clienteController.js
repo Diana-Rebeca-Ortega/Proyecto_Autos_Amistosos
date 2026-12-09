@@ -18,7 +18,7 @@ const clienteController = {
 explorarAutos: async (req, res) => {
     try {
         const [carros] = await db.query("SELECT * FROM automovil WHERE Estado = 'DISPONIBLE'");        
-        res.render('Vistas_Cliente/explorar_autos', { 
+        res.render('vistas_cliente/explorar_autos', { 
             usuario: req.session.usuario,
             listaCarros: carros
         });
@@ -43,7 +43,7 @@ verDetalle: async (req, res) => {
         );
 
         // 3. Renderizamos pasando el estado 'esFavorito' (true/false)
-        res.render('Vistas_Cliente/detalle_auto', {
+        res.render('vistas_cliente/detalle_auto', {
             usuario: req.session.usuario,
             auto: rows[0],
             esFavorito: favoritos.length > 0 // true si existe en favoritos
@@ -97,7 +97,7 @@ mostrarFavoritos: async (req, res) => {
             JOIN favoritos f ON a.idAutomovil = f.id_automovil
             WHERE f.id_usuario = ?`, [idUsuario]);
 
-        res.render('Vistas_Cliente/favoritos', {
+        res.render('vistas_cliente/favoritos', {
             usuario: req.session.usuario,
             listaFavoritos: favoritos
         });
