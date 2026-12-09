@@ -1,6 +1,7 @@
 pipeline {
     agent any
-//prueba 
+
+    // prueba
     stages {
         stage('Instalar Dependencias') {
             steps {
@@ -23,9 +24,30 @@ pipeline {
             }
         }
 
+        stage('Build & Push to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'DockerHub_Jenkins',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    bat '''
+                        echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
+                        docker build -t dianaort/proyecto_autos_amistosos:latest .
+                        docker push dianaort/proyecto_autos_amistosos:latest
+                    '''
+                }
+            }
+            post {
+                always {
+                    bat 'docker logout'
+                }
+            }
+        }
+
         stage('Despliegue Continuo (Render)') {
             steps {
-                echo 'Pruebas y análisis aprobados. Disparando despliegue en Render...'
+                echo 'Pruebas, análisis y push aprobados. Disparando despliegue en Render...'
                 withCredentials([string(credentialsId: 'render-deploy-hook', variable: 'RENDER_HOOK_URL')]) {
                     bat 'curl -fsSL -X POST "%RENDER_HOOK_URL%"'
                 }
@@ -35,7 +57,7 @@ pipeline {
 
     post {
         success {
-            echo '¡Pipeline completo: dependencias, pruebas, SonarQube y despliegue en Render ejecutados con éxito!'
+            echo '¡Pipeline completo: dependencias, pruebas, SonarQube, Docker Hub y Render ejecutados con éxito!'
             slackSend(
                 color: 'good',
                 channel: '#autos-amistosos',
@@ -43,7 +65,7 @@ pipeline {
             )
         }
         failure {
-            echo 'El pipeline falló en alguna etapa. Se canceló el despliegue en Render.'
+            echo 'El pipeline falló en alguna etapa. Se canceló o detuvo el flujo.'
             slackSend(
                 color: 'danger',
                 channel: '#autos-amistosos',
