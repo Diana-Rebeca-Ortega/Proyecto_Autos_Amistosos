@@ -33,6 +33,7 @@ pipeline {
                 )]) {
                     powershell '''
                         $ErrorActionPreference = "Stop"
+                        Write-Host "Usuario: '$env:DOCKER_USER' | Longitud pass: $($env:DOCKER_PASS.Length)"
                         $env:DOCKER_PASS | docker login -u $env:DOCKER_USER --password-stdin
                         docker build -t dianaort/proyecto_autos_amistosos:latest .
                         docker push dianaort/proyecto_autos_amistosos:latest
