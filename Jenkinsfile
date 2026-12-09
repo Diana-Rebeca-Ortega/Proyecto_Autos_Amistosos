@@ -24,7 +24,7 @@ pipeline {
             }
         }
 
-       stage('Build & Push to Docker Hub') {
+    stage('Build & Push to Docker Hub') {
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'DockerHub_Jenkins',
@@ -36,11 +36,14 @@ pipeline {
                         $dockerCfg = "$env:WORKSPACE\\.docker-tmp"
                         New-Item -ItemType Directory -Force -Path $dockerCfg | Out-Null
 
+                        $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
                         $psi = New-Object System.Diagnostics.ProcessStartInfo
                         $psi.FileName = "docker"
-                        $psi.Arguments = "--config `"$dockerCfg`" login -u $env:DOCKER_USER --password-stdin"
+                        $psi.Arguments = "--config `"$dockerCfg`" login -u $($env:DOCKER_USER.Trim()) --password-stdin"
                         $psi.RedirectStandardInput = $true
+                        $psi.StandardInputEncoding = $utf8NoBom
                         $psi.UseShellExecute = $false
+
                         $proc = [System.Diagnostics.Process]::Start($psi)
                         $proc.StandardInput.Write($env:DOCKER_PASS.Trim())
                         $proc.StandardInput.Close()
