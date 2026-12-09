@@ -36,9 +36,19 @@ pipeline {
     post {
         success {
             echo '¡Pipeline completo: dependencias, pruebas, SonarQube y despliegue en Render ejecutados con éxito!'
+            slackSend(
+                color: 'good',
+                channel: '#autos-amistosos',
+                message: "✅ *Autos Amistosos* — Build #${env.BUILD_NUMBER} en *SUCCESS* (${env.GIT_BRANCH ?: 'main'})."
+            )
         }
         failure {
             echo 'El pipeline falló en alguna etapa. Se canceló el despliegue en Render.'
+            slackSend(
+                color: 'danger',
+                channel: '#autos-amistosos',
+                message: "❌ *Autos Amistosos* — Build #${env.BUILD_NUMBER} *FALLÓ* (${env.GIT_BRANCH ?: 'main'}). Revisa la consola de Jenkins."
+            )
         }
     }
 }

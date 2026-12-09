@@ -131,10 +131,10 @@ mostrarFormularioVenta: async (req, res) => {
     }
 },
 editarVentaForm: async (req, res) => {
-    // ...
+    
 },
 registrarVenta: async (req, res) => {
-    console.log("CONTENIDO DE LA SESIÓN EN EL MOMENTO DE LA VENTA:", req.session.usuario);
+    //console.log("CONTENIDO DE LA SESIÓN EN EL MOMENTO DE LA VENTA:", req.session.usuario);
     const { 
         Fecha_Venta, 
         Precio_Final, 
