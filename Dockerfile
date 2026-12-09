@@ -2,6 +2,8 @@
 WORKDIR /app
 COPY package*.json ./
 RUN npm install
-COPY . .
+COPY app.js ./
+COPY src ./src
+COPY public ./public
 EXPOSE 3000
 CMD ["node", "app.js"]
