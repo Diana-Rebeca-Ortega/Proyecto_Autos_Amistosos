@@ -33,16 +33,34 @@ pipeline {
                 )]) {
                     powershell '''
                         $ErrorActionPreference = "Stop"
-                        Write-Host "Usuario: '$env:DOCKER_USER' | Longitud pass: $($env:DOCKER_PASS.Length)"
-                        $env:DOCKER_PASS | docker login -u $env:DOCKER_USER --password-stdin
-                        docker build -t dianaort/proyecto_autos_amistosos:latest .
-                        docker push dianaort/proyecto_autos_amistosos:latest
+                        $dockerCfg = "$env:WORKSPACE\\.docker-tmp"
+                        New-Item -ItemType Directory -Force -Path $dockerCfg | Out-Null
+
+                        $psi = New-Object System.Diagnostics.ProcessStartInfo
+                        $psi.FileName = "docker"
+                        $psi.Arguments = "--config `"$dockerCfg`" login -u $env:DOCKER_USER --password-stdin"
+                        $psi.RedirectStandardInput = $true
+                        $psi.UseShellExecute = $false
+                        $proc = [System.Diagnostics.Process]::Start($psi)
+                        $proc.StandardInput.Write($env:DOCKER_PASS.Trim())
+                        $proc.StandardInput.Close()
+                        $proc.WaitForExit()
+                        if ($proc.ExitCode -ne 0) { throw "Docker login fallo con codigo $($proc.ExitCode)" }
+
+                        docker --config "$dockerCfg" build -t dianaort/proyecto_autos_amistosos:latest .
+                        docker --config "$dockerCfg" push dianaort/proyecto_autos_amistosos:latest
                     '''
                 }
             }
             post {
                 always {
-                    powershell 'docker logout'
+                    powershell '''
+                        $dockerCfg = "$env:WORKSPACE\\.docker-tmp"
+                        if (Test-Path $dockerCfg) {
+                            docker --config "$dockerCfg" logout 2>$null
+                            Remove-Item -Recurse -Force $dockerCfg
+                        }
+                    '''
                 }
             }
         }
