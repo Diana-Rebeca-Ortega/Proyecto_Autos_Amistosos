@@ -24,15 +24,16 @@ pipeline {
             }
         }
 
-        stage('Build & Push to Docker Hub') {
+       stage('Build & Push to Docker Hub') {
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'DockerHub_Jenkins',
                     usernameVariable: 'DOCKER_USER',
                     passwordVariable: 'DOCKER_PASS'
                 )]) {
-                    bat '''
-                        echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
+                    powershell '''
+                        $ErrorActionPreference = "Stop"
+                        $env:DOCKER_PASS | docker login -u $env:DOCKER_USER --password-stdin
                         docker build -t dianaort/proyecto_autos_amistosos:latest .
                         docker push dianaort/proyecto_autos_amistosos:latest
                     '''
@@ -40,7 +41,7 @@ pipeline {
             }
             post {
                 always {
-                    bat 'docker logout'
+                    powershell 'docker logout'
                 }
             }
         }
