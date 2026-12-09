@@ -1,6 +1,6 @@
 pipeline {
     agent any
-
+//prueba 
     stages {
         stage('Instalar Dependencias') {
             steps {
