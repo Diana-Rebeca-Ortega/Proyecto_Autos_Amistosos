@@ -8,6 +8,7 @@ const app = express();
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'src/views'));
+app.set('trust proxy', 1);
 
 // 2. MIDDLEWARES BÁSICOS Y ARCHIVOS ESTÁTICOS
 app.use(express.urlencoded({ extended: true }));
@@ -16,12 +17,12 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // 3. CONFIGURACIÓN DE SESIONES (10 minutos de caducidad)
 app.use(session({
-    secret: 'clave_secreta_autos_amistosos',
+    secret:'clave_secreta_autos_amistosos',
     resave: false,
     saveUninitialized: true,
     cookie: {
         maxAge: 600000,
-        secure: false
+        secure: process.env.NODE_ENV === 'production'
     }
 }));
 
@@ -63,5 +64,5 @@ app.use((req, res, next) => {
 // 7. ARRANQUE DEL SERVIDOR
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`Servidor listo en http://localhost:${PORT}`);
+   // console.log(`Servidor listo en http://localhost:${PORT}`);
 });
