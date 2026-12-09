@@ -24,6 +24,12 @@ pipeline {
             }
         }
 
+        stage('Seguridad (Secretos)') {
+            steps {
+                bat 'gitleaks detect --source . --no-banner --exit-code 1'
+            }
+        }
+
        stage('Build & Push to Docker Hub') {
     steps {
         withCredentials([usernamePassword(credentialsId: 'DockerHub_Jenkins', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
