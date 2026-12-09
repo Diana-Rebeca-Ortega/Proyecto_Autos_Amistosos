@@ -24,12 +24,12 @@ pipeline {
             }
         }
 
-        stage('Build & Push to Docker Hub') {
+       stage('Build & Push to Docker Hub') {
     steps {
         withCredentials([usernamePassword(credentialsId: 'DockerHub_Jenkins', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
             bat '''
                 set DOCKER_HOST=tcp://127.0.0.1:2375
-                cmd /v:on /c "<nul set /p=!DOCKER_PASS!| docker login -u %DOCKER_USER% --password-stdin"
+                node -e "process.stdout.write(process.env.DOCKER_PASS)" | docker login -u %DOCKER_USER% --password-stdin
                 docker build -t dianaort/proyecto_autos_amistosos:latest .
                 docker push dianaort/proyecto_autos_amistosos:latest
             '''
