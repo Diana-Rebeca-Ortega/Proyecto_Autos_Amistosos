@@ -25,48 +25,21 @@ pipeline {
         }
 
     stage('Build & Push to Docker Hub') {
-            steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'DockerHub_Jenkins',
-                    usernameVariable: 'DOCKER_USER',
-                    passwordVariable: 'DOCKER_PASS'
-                )]) {
-                    powershell '''
-                        $ErrorActionPreference = "Stop"
-                        $dockerCfg = "$env:WORKSPACE\\.docker-tmp"
-                        New-Item -ItemType Directory -Force -Path $dockerCfg | Out-Null
-
-                        $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-                        $psi = New-Object System.Diagnostics.ProcessStartInfo
-                        $psi.FileName = "docker"
-                        $psi.Arguments = "--config `"$dockerCfg`" login -u $($env:DOCKER_USER.Trim()) --password-stdin"
-                        $psi.RedirectStandardInput = $true
-                        $psi.StandardInputEncoding = $utf8NoBom
-                        $psi.UseShellExecute = $false
-
-                        $proc = [System.Diagnostics.Process]::Start($psi)
-                        $proc.StandardInput.Write($env:DOCKER_PASS.Trim())
-                        $proc.StandardInput.Close()
-                        $proc.WaitForExit()
-                        if ($proc.ExitCode -ne 0) { throw "Docker login fallo con codigo $($proc.ExitCode)" }
-
-                        docker --config "$dockerCfg" build -t dianaort/proyecto_autos_amistosos:latest .
-                        docker --config "$dockerCfg" push dianaort/proyecto_autos_amistosos:latest
-                    '''
-                }
-            }
-            post {
-                always {
-                    powershell '''
-                        $dockerCfg = "$env:WORKSPACE\\.docker-tmp"
-                        if (Test-Path $dockerCfg) {
-                            docker --config "$dockerCfg" logout 2>$null
-                            Remove-Item -Recurse -Force $dockerCfg
-                        }
-                    '''
-                }
-            }
+    steps {
+        withCredentials([usernamePassword(credentialsId: '...', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+            bat '''
+                echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
+                docker build -t tu-usuario/proyecto-autos-amistosos:latest .
+                docker push tu-usuario/proyecto-autos-amistosos:latest
+            '''
         }
+    }
+    post {
+        always {
+            bat 'docker logout || exit /b 0'
+        }
+    }
+}
 
         stage('Despliegue Continuo (Render)') {
             steps {
